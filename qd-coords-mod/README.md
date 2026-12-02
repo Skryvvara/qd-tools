@@ -36,8 +36,9 @@ Keys, refresh rate, text size and the gap below the compass are at the top of
 
 ## Install
 
-1. Download a UE4SS release (v3.x, the `UE4SS_v3.x.x.zip`, not the dev zip) and
-   extract it into the game's binaries folder:
+1. Download UE4SS v4.0.0 (`UE4SS_v4.0.0.zip`, not the dev zip) from the
+   [releases](https://github.com/UE4SS-RE/RE-UE4SS/releases) and extract it
+   into the game's binaries folder. The mod uses its game-thread timer API:
 
    ```
    <Steam>/steamapps/common/QueensDomain/QueensDomain/Binaries/Win64/
@@ -64,15 +65,17 @@ Keys, refresh rate, text size and the gap below the compass are at the top of
    WINEDLLOVERRIDES="dwmapi=n,b" %command%
    ```
 
-4. Start the game. The overlay appears once you are in the world. If it
-   doesn't, enable the console in `ue4ss/UE4SS-settings.ini`
+4. Start the game through Steam. The overlay appears once you are in the
+   world. If it doesn't, enable the console in `ue4ss/UE4SS-settings.ini`
    (`GuiConsoleEnabled = 1`) and look for `[CoordsDisplay]` lines.
 
 ## Troubleshooting
 
-* **No overlay but F7 prints positions:** the widget could not be created on
-  your UE4SS version (look for `[CoordsDisplay]` lines in `UE4SS.log`).
-  Positions still go to the console and to `positions.txt`.
+* **No overlay but F7 prints positions:** make sure you have the latest mod
+  script and UE4SS v4.0.0. Older scripts could create the widget without the
+  player's world context, so it never reached the viewport. Look for
+  `[CoordsDisplay]` lines in `ue4ss/UE4SS.log`. Positions still go to the
+  console and to `positions.txt`.
 * **Nothing at all:** UE4SS isn't loading. Check `UE4SS.log` next to the exe,
   and on Proton check the `WINEDLLOVERRIDES` launch option.
 

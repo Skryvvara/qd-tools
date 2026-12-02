@@ -317,12 +317,16 @@ end
 local function CreateOverlay(layout)
     if WidgetFailed then return false end
     local ok, err = pcall(function()
-        local gi = FindFirstOf("GameInstance")
-        if not Valid(gi) then error("no GameInstance yet") end
+        local pawn = GetPawn(false)
+        local pc = Valid(pawn) and pawn:GetController() or nil
+        if not Valid(pc) then error("no player controller yet") end
         Created = Created + 1
         local function N(base) return FName(base .. "_" .. Created) end
 
-        local w = StaticConstructObject(StaticFindObject("/Script/UMG.UserWidget"), gi, N("CoordsDisplayWidget"))
+        -- A concrete local player context is required for viewport attachment.
+        -- FindFirstOf("GameInstance") can select an unsuitable instance on UE4SS 4.
+        local w = StaticConstructObject(StaticFindObject("/Script/UMG.UserWidget"), pc, N("CoordsDisplayWidget"))
+        w:SetOwningPlayer(pc)
         w.WidgetTree = StaticConstructObject(StaticFindObject("/Script/UMG.WidgetTree"), w, N("CoordsDisplayTree"))
         local canvas = StaticConstructObject(StaticFindObject("/Script/UMG.CanvasPanel"), w.WidgetTree, N("CoordsDisplayCanvas"))
         w.WidgetTree.RootWidget = canvas
@@ -344,8 +348,8 @@ local function CreateOverlay(layout)
         LastText, Shown = nil, false
     end)
     if not ok then
-        -- The GameInstance doesn't exist on the very first frames; retry later.
-        if not tostring(err):find("no GameInstance") then
+        -- The player controller may not exist during a level transition; retry later.
+        if not tostring(err):find("no player controller yet", 1, true) then
             Log("could not create overlay: " .. tostring(err))
             WidgetFailed = true
         end
@@ -483,9 +487,10 @@ local function Update()
     end
 end
 
-LoopAsync(Config.UpdateMs, function()
-    ExecuteInGameThread(Update)
-    return false -- keep looping
+-- UE4SS 4 provides a timer that keeps the entire update on the game thread.
+LoopInGameThreadWithDelay(Config.UpdateMs, function()
+    local ok, err = pcall(Update)
+    if not ok then LogOnce("update failed: " .. tostring(err)) end
 end)
 
 RegisterKeyBind(Config.ToggleKey, function()
